@@ -1,5 +1,5 @@
 -- Release 2: tables behind the demo-only features. They stay empty in pilot and live mode.
-CREATE TABLE locations (
+CREATE TABLE IF NOT EXISTS locations (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   clinic_id BIGINT UNSIGNED NOT NULL,
   name VARCHAR(80) NOT NULL,
@@ -13,7 +13,7 @@ CREATE TABLE locations (
   CONSTRAINT fk_location_clinic FOREIGN KEY (clinic_id) REFERENCES clinics(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE clinical_notes (
+CREATE TABLE IF NOT EXISTS clinical_notes (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   clinic_id BIGINT UNSIGNED NOT NULL,
   patient_id BIGINT UNSIGNED NOT NULL,
@@ -26,7 +26,7 @@ CREATE TABLE clinical_notes (
   CONSTRAINT fk_cn_patient FOREIGN KEY (patient_id, clinic_id) REFERENCES patients(id, clinic_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE outcome_scores (
+CREATE TABLE IF NOT EXISTS outcome_scores (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   clinic_id BIGINT UNSIGNED NOT NULL,
   patient_id BIGINT UNSIGNED NOT NULL,
@@ -37,7 +37,7 @@ CREATE TABLE outcome_scores (
   CONSTRAINT fk_os_patient FOREIGN KEY (patient_id, clinic_id) REFERENCES patients(id, clinic_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE exercises (
+CREATE TABLE IF NOT EXISTS exercises (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   clinic_id BIGINT UNSIGNED NOT NULL,
   patient_id BIGINT UNSIGNED NOT NULL,
@@ -49,7 +49,7 @@ CREATE TABLE exercises (
   CONSTRAINT fk_ex_patient FOREIGN KEY (patient_id, clinic_id) REFERENCES patients(id, clinic_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE invoices (
+CREATE TABLE IF NOT EXISTS invoices (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   clinic_id BIGINT UNSIGNED NOT NULL,
   patient_id BIGINT UNSIGNED NOT NULL,
@@ -67,7 +67,7 @@ CREATE TABLE invoices (
   CONSTRAINT fk_inv_appt FOREIGN KEY (appointment_id) REFERENCES appointments(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE payments (
+CREATE TABLE IF NOT EXISTS payments (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   invoice_id BIGINT UNSIGNED NOT NULL,
   amount_cents INT UNSIGNED NOT NULL,
@@ -79,7 +79,7 @@ CREATE TABLE payments (
   CONSTRAINT fk_pay_invoice FOREIGN KEY (invoice_id) REFERENCES invoices(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE claims (
+CREATE TABLE IF NOT EXISTS claims (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   invoice_id BIGINT UNSIGNED NOT NULL,
   insurer VARCHAR(30) NOT NULL,
@@ -91,7 +91,7 @@ CREATE TABLE claims (
   CONSTRAINT fk_claim_invoice FOREIGN KEY (invoice_id) REFERENCES invoices(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE patient_messages (
+CREATE TABLE IF NOT EXISTS patient_messages (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   clinic_id BIGINT UNSIGNED NOT NULL,
   patient_id BIGINT UNSIGNED NOT NULL,
@@ -105,7 +105,7 @@ CREATE TABLE patient_messages (
   CONSTRAINT fk_pm_patient FOREIGN KEY (patient_id, clinic_id) REFERENCES patients(id, clinic_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE agent_calls (
+CREATE TABLE IF NOT EXISTS agent_calls (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   clinic_id BIGINT UNSIGNED NOT NULL,
   patient_id BIGINT UNSIGNED NULL,
@@ -120,7 +120,7 @@ CREATE TABLE agent_calls (
   CONSTRAINT fk_call_patient FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE connections (
+CREATE TABLE IF NOT EXISTS connections (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   clinic_id BIGINT UNSIGNED NOT NULL,
   service VARCHAR(30) NOT NULL,
@@ -130,7 +130,7 @@ CREATE TABLE connections (
   CONSTRAINT fk_conn_clinic FOREIGN KEY (clinic_id) REFERENCES clinics(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE visit_feedback (
+CREATE TABLE IF NOT EXISTS visit_feedback (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   clinic_id BIGINT UNSIGNED NOT NULL,
   appointment_id BIGINT UNSIGNED NOT NULL,

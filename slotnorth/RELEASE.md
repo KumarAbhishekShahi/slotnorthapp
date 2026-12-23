@@ -1,4 +1,4 @@
-# SlotNorth 2.0.0: release notes and server guide
+# SlotNorth 2.0.1: release notes and server guide
 
 This follows section 14 of the build guide. Where a step here differs, use this file.
 
@@ -7,6 +7,14 @@ This follows section 14 of the build guide. Where a step here differs, use this 
 The code covers Phases 0 to 10 and the demo features of release 2. It is ready for the **demo**. It is **not** cleared for real patients:
 the pilot gate in section 9 of the guide needs people (lawyer, health professional, native French
 reviewer, security tester, insurer), and those checks have not been done.
+
+## New in 2.0.1
+
+- In demo mode the app updates its own database. After new files are uploaded, the first page view adds missing tables and makes the sample clinic again.
+- Without a cron job, the sample clinic also starts again by itself after 8:00 UTC each day.
+- A staff page opened from a link or bookmark enters the demo as the fictional owner. It no longer shows a sign-in form that has no password.
+- Simulate buttons (F32): `POST /app/simulate` makes a call, a message or a busy day with fictional people. Locations show made-up hourly figures.
+- Pilot and live are unchanged: run `php cron/cli.php migrate` there.
 
 ## New in 2.0.0
 
@@ -42,7 +50,7 @@ New or update, the steps are the same:
 1. `composer install --no-dev --optimize-autoloader` in `slotnorth/` (the ZIP you received already has `vendor/`).
 2. `composer audit`
 3. Run the tests (see README.md).
-4. `php build/release.php` writes `slotnorth-2.0.0.zip` beside `slotnorth/`.
+4. `php build/release.php` writes `slotnorth-2.0.1.zip` beside `slotnorth/`.
 
 ## Install
 

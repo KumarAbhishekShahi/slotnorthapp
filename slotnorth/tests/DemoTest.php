@@ -76,7 +76,7 @@ test('T-22-2', 'The nightly reset brings the seed back and removes what visitors
     same(40, (int) $app->db()->value('SELECT COUNT(*) FROM appointments'));
     same(0, (int) $app->db()->value("SELECT COUNT(*) FROM patients WHERE last_name = 'Typed'"));
     same(12, (int) $app->db()->value('SELECT COUNT(*) FROM demo_translations'));
-    same('/login', $desk->get('/app')->headers['Location'], 'yesterday\'s visit has ended');
+    contains('You are now Dana Fictif', $desk->get('/app')->body); // Yesterday's visit has ended, and the demo has no passwords.
     same(true, $app->audit()->verify()['ok']);
 });
 

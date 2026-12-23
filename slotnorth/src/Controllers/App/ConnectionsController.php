@@ -49,7 +49,7 @@ final class ConnectionsController extends Controller
     {
         $actor = $this->actor($request);
 
-        return $this->page($request, 'app/locations', ['locations' => $this->app->care()->locations($actor->clinicId)]);
+        return $this->page($request, 'app/locations', ['locations' => array_map(fn (array $one, int $index) => $one + ['activity' => $this->app->demoExtras()->activity($index)], $rows = $this->app->care()->locations($actor->clinicId), array_keys($rows))]);
     }
 
     public function phrases(Request $request, array $params): Response

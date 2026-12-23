@@ -38,6 +38,16 @@ final class ClinicMiddleware implements Middleware
                 $session->signOut();
             }
 
+            // The demo has no passwords. Anyone who opens a staff page from a link or a bookmark enters as the fictional owner.
+            if ($this->app->config->isDemo() && $this->app->demo()->enterAs('owner')) {
+                if ($request->method !== 'GET') {
+                    return Response::redirect('/app');
+                }
+                $session->setNotice('demo.entered', 'info');
+
+                return $this->handle($request, $route, $next);
+            }
+
             return Response::redirect('/login');
         }
         $clinic = $this->app->clinics()->find($clinicId);

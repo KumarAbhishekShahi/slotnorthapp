@@ -12,7 +12,7 @@ Booking, waitlist and intake forms for small allied health clinics in Ontario. P
 
 ## Install or update the demo on cPanel
 
-1. Upload `releases/slotnorth-2.0.0.zip` to your home folder and extract it.
+1. Upload `releases/slotnorth-2.0.1.zip` to your home folder and extract it.
 2. Put `setup/setup.php` in the folder that your web address opens.
 3. Open `https://your-address/setup.php` and type your database details.
 

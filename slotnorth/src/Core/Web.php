@@ -17,6 +17,7 @@ final class Web
         try {
             $app = new App(Config::load(self::configFile($root)), $root);
             self::checkDemoRows($app);
+            self::keepDemoReady($app);
             $response = (new Kernel($app))->handle($request);
         } catch (Throwable $error) {
             $reference = Ids::reference();
@@ -33,6 +34,16 @@ final class Web
         try {
             $app->demo()->refuseOutsideDemo();
         } catch (PDOException) {
+        }
+    }
+
+    /** A demo often runs on hosting without a command line, so it brings its own database up to date. */
+    private static function keepDemoReady(App $app): void
+    {
+        try {
+            $app->demo()->keepReady();
+        } catch (Throwable $error) {
+            $app->logger()->error($error, Ids::reference(), 'demo update');
         }
     }
 

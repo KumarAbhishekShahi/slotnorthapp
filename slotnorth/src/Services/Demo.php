@@ -73,6 +73,73 @@ final class Demo
         return $clinic !== null && $clinic['is_demo'] === 1 ? $clinic : null;
     }
 
+    /**
+     * Called before each page while app.env is demo. Adds the tables of a newer release, and makes the
+     * sample clinic again when it is incomplete or when the nightly cron job did not run.
+     *
+     * @return bool true when the sample clinic was made again
+     */
+    public function keepReady(): bool
+    {
+        if (!$this->app->config->isDemo()) {
+            return false;
+        }
+        $db = $this->app->db();
+        if ($db->all("SHOW TABLES LIKE 'schema_migrations'") === []) {
+            return false; // Not installed yet.
+        }
+        $done = array_column($db->all('SELECT version FROM schema_migrations'), 'version');
+        $files = array_map(static fn (string $file) => substr(basename($file), 0, 4), glob($this->app->root . '/database/migrations/*.sql') ?: []);
+        $missing = array_diff($files, $done) !== [];
+        $clinic = $missing ? null : $this->clinic();
+        if (!$missing && ($clinic === null || !$this->isOld($clinic))) {
+            return false;
+        }
+        $lock = substr(hash('sha256', $db->databaseName() . '|demo-ready'), 0, 60);
+        if (!$db->lock($lock, 20)) {
+            return false;
+        }
+        try {
+            @set_time_limit(120);
+            if ($missing) {
+                (new Migrator($db, $this->app->clock(), $this->app->root . '/database'))->run();
+            }
+            $clinic = $this->clinic();
+            if ($clinic === null || !$this->isOld($clinic)) {
+                return false; // Another visitor's page did it while this one waited.
+            }
+            $this->reset();
+
+            return true;
+        } finally {
+            $db->unlock($lock);
+        }
+    }
+
+    /** Older than the last nightly reset (8:00 UTC), or without the sample content of release 2. */
+    private function isOld(array $clinic): bool
+    {
+        $now = $this->app->clock()->now();
+        $night = $now->setTime(8, 0);
+        $night = $night > $now ? $night->modify('-1 day') : $night;
+
+        return $clinic['created_at'] < $night->format(Clock::SQL) || $this->app->care()->locations($clinic['id']) === [];
+    }
+
+    /** Signs the visitor in as one of the fictional staff. */
+    public function enterAs(string $role): bool
+    {
+        $clinic = $this->clinic();
+        $user = $clinic === null ? null : $this->app->users()->findByEmail(self::STAFF[$role]);
+        if ($user === null || $this->app->memberships()->findActive($clinic['id'], $user['id']) === null) {
+            return false;
+        }
+        $this->app->session()->signIn($user['id'], $clinic['id'], $user['session_version']);
+        $this->app->users()->signedIn($user['id'], $this->app->clock()->sql());
+
+        return true;
+    }
+
     /** @return bool false when the demo clinic is already there */
     public function seed(): bool
     {

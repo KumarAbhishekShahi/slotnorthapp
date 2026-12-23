@@ -100,7 +100,35 @@ final class DemoExtras
             }
             $care->startCall($id, $who === null ? null : $patients[$who], $channel, 'en-CA', $this->app->crypto()->encrypt(json_encode($talk, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)), $at($when), $outcome);
         }
+        $samples = require $this->app->root . '/database/demo_simulations.php';
+        foreach ($samples['past_calls'] as [$who, $channel, $outcome, $when, $lines]) {
+            $talk = [['who' => 'agent', 'text' => 'Hello, this is the automated assistant at Maple Lane Physio (Demo). How can I help?']];
+            foreach ($lines as $speaker => $text) {
+                $talk[] = ['who' => trim($speaker), 'text' => $text];
+            }
+            $care->startCall($id, $who === null ? null : $patients[$who], $channel, 'en-CA', $this->app->crypto()->encrypt(json_encode($talk, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)), $at($when), $outcome);
+        }
+        foreach ($samples['past_messages'] as [$who, $text, $answer, $hours]) {
+            $person = $this->app->patients()->find($id, $patients[$who]);
+            $say($who, 'patient', $person['first_name'] . ' ' . $person['last_name'], $text, "-{$hours} hours", $answer !== null);
+            if ($answer !== null) {
+                $say($who, 'staff', 'Marcus Pretend', $answer, '-' . ($hours - 1) . ' hours');
+            }
+        }
         $care->connect($id, 'records', 40, $at('-2 hours'));
+    }
+
+    /**
+     * Invented figures for one location. They change every hour and stay the same within it.
+     *
+     * @return array{visits: int, busy: int, rooms: int, waiting: int, open: int}
+     */
+    public function activity(int $index): array
+    {
+        $number = crc32($this->app->clock()->now()->format('Y-m-d H') . '|' . $index);
+        $rooms = [4, 6, 3][$index % 3];
+
+        return ['visits' => 8 + $number % 15, 'busy' => 1 + intdiv($number, 16) % $rooms, 'rooms' => $rooms, 'waiting' => intdiv($number, 256) % 5, 'open' => 1 + intdiv($number, 4096) % 9];
     }
 
     /** @return list<array<string, mixed>> the sample directory */

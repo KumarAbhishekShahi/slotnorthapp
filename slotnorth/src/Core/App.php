@@ -37,7 +37,7 @@ use SlotNorth\Services\Notifier;
 /** Builds each service once, when it is first needed. */
 final class App
 {
-    public const VERSION = '2.0.0';
+    public const VERSION = '2.0.1';
 
     /** @var array<string, object> */
     private array $made = [];
@@ -376,6 +376,11 @@ final class App
     public function demoExtras(): Services\DemoExtras
     {
         return $this->once(Services\DemoExtras::class, fn () => new Services\DemoExtras($this));
+    }
+
+    public function simulator(): Services\Simulator
+    {
+        return $this->once(Services\Simulator::class, fn () => new Services\Simulator($this));
     }
 
     public function insights(): Services\Insights

@@ -1,0 +1,1 @@
+<div class="band band--sky"><div><h2><?= $this->t('sim.' . $kind->unescaped() . '_title') ?></h2><p><?= $this->t('sim.' . $kind->unescaped() . '_text') ?></p><?= $this->postButton('/app/simulate', 'sim.' . $kind->unescaped(), ['kind' => $kind, 'from' => $from], '') ?></div><?= $this->pic($picture->unescaped(), 96) ?></div>

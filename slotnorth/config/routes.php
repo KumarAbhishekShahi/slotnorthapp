@@ -23,6 +23,7 @@ use SlotNorth\Controllers\App\ReportsController;
 use SlotNorth\Controllers\App\ResponsesController;
 use SlotNorth\Controllers\App\ServicesController;
 use SlotNorth\Controllers\App\SettingsController;
+use SlotNorth\Controllers\App\SimulateController;
 use SlotNorth\Controllers\App\SetupController;
 use SlotNorth\Controllers\App\StaffWaitlistController;
 use SlotNorth\Controllers\App\SupportController;
@@ -221,6 +222,7 @@ return [
     new Route('POST', '/app/inbox/{id}', [InboxController::class, 'send'], roles: Policy::roles('inbox'), demoOnly: true),
     new Route('GET', '/app/calls', [InboxController::class, 'calls'], roles: Policy::roles('calls'), demoOnly: true),
     new Route('GET', '/app/calls/{id}', [InboxController::class, 'call'], roles: Policy::roles('calls'), demoOnly: true),
+    new Route('POST', '/app/simulate', [SimulateController::class, 'run'], roles: Policy::roles('billing'), demoOnly: true),
     new Route('GET', '/app/insights', [InsightsController::class, 'show'], roles: Policy::roles('insights'), demoOnly: true),
     new Route('GET', '/app/connections', [ConnectionsController::class, 'show'], roles: Policy::roles('connections'), demoOnly: true),
     new Route('POST', '/app/connections', [ConnectionsController::class, 'save'], roles: Policy::roles('connections'), demoOnly: true),

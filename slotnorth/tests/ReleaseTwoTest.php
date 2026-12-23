@@ -124,7 +124,7 @@ test('F24-5', 'It gives no health advice, hands over to a person, and admits wha
     contains('cannot give health advice', $call->say('Is it serious? Should I take medicine?'));
     contains('What should I tell the front desk?', $call->say('let me talk to a person'));
     contains('I have passed that on', $call->say('Please call me about parking'));
-    same('Please call me about parking', $app->careNotes()->messages($app->demo()->clinic()['id'], patientId($app, 'Owen'))[0]['text']);
+    contains('Please call me about parking', implode('|', array_column($app->careNotes()->messages($app->demo()->clinic()['id'], patientId($app, 'Owen')), 'text')));
     same('message', $call->state['outcome']);
     $call = new Call($app, 'Owen');
     contains('I did not understand', $call->say('purple monkey'));
@@ -358,9 +358,95 @@ test('F31', 'Merging and deleting a patient takes the release 2 records along', 
     $avery = patientId($app, 'Avery');
     $grace = patientId($app, 'Grace');
     $app->patients()->moveAll($clinic['id'], $avery, $grace);
-    ok(count($app->care()->notes($clinic['id'], $grace)) === 1 && count($app->care()->exercises($clinic['id'], $grace)) === 3 && count($app->care()->messages($clinic['id'], $grace)) === 3, 'moved');
+    ok(count($app->care()->notes($clinic['id'], $grace)) === 1 && count($app->care()->exercises($clinic['id'], $grace)) === 3 && count($app->care()->messages($clinic['id'], $grace)) === 5, 'moved');
     $app->privacy()->deletePatient($clinic['id'], $grace);
     foreach (['clinical_notes', 'outcome_scores', 'exercises', 'invoices', 'patient_messages', 'agent_calls'] as $table) {
         same(0, (int) $app->db()->value("SELECT COUNT(*) FROM {$table} WHERE patient_id = {$grace}"), $table);
     }
+});
+
+test('F29-3', 'A demo page opened from a link works without entering first, keeps its address, and never asks for a password', function (): void {
+    demoApp();
+    foreach (['/app/billing', '/app/locations', '/app/calls', '/app/inbox', '/app/insights', '/app/connections', '/app/phrases', '/app/reports', '/app/billing?status=paid'] as $path) {
+        $browser = new Browser();
+        $page = $browser->get($path);
+        same(200, $page->status, $path);
+        contains('You are now Dana Fictif', $page->body);
+        lacks('You are now Dana Fictif', $browser->get($path)->body);
+    }
+    $late = new Browser();
+    $late->get('/demo');
+    same('/app', $late->post('/app/simulate', ['kind' => 'day'])->headers['Location']);
+    $app = dbApp(null, PILOT);
+    liveClinic($app);
+    same('/login', (new Browser(PILOT))->get('/app')->headers['Location']);
+});
+
+test('F29-4', 'New files on an older database: the demo adds its tables and sample data by itself, once', function (): void {
+    $app = demoApp();
+    $tables = ['visit_feedback', 'connections', 'agent_calls', 'patient_messages', 'claims', 'payments', 'invoices', 'exercises', 'outcome_scores', 'clinical_notes', 'locations'];
+    $app->db()->run("DELETE FROM schema_migrations WHERE version = '0003'");
+    foreach ($tables as $table) {
+        $app->db()->run("DROP TABLE {$table}");
+    }
+    same(500, enter('owner')->get('/app/billing')->status, 'this is what the owner saw');
+    same(true, $app->demo()->keepReady());
+    same(false, $app->demo()->keepReady());
+    foreach (['/app/billing', '/app/locations', '/app/calls', '/app/inbox', '/app/insights'] as $path) {
+        same(200, (new Browser())->get($path)->status, $path);
+    }
+    $app->db()->run("DELETE FROM schema_migrations WHERE version = '0003'");
+    same(false, $app->demo()->keepReady(), 'tables that exist already are kept');
+    same(12, (int) $app->db()->value('SELECT COUNT(*) FROM patients'));
+});
+
+test('F29-5', 'Without cron the sample clinic still starts again each night; a pilot is never touched', function (): void {
+    $clock = new FakeClock();
+    $app = demoApp($clock);
+    $before = $app->demo()->clinic()['id'];
+    $clock->advance('+10 hours');
+    same(false, $app->demo()->keepReady());
+    $clock->advance('+8 hours');
+    same(true, $app->demo()->keepReady());
+    ok($app->demo()->clinic()['id'] !== $before, 'made again');
+    $pilot = dbApp(null, PILOT);
+    $clinic = liveClinic($pilot);
+    same(false, $pilot->demo()->keepReady());
+    ok($pilot->clinics()->find($clinic['id']) !== null, 'untouched');
+});
+
+test('F32', 'The Simulate buttons make consistent fictional calls, messages and busy days', function (): void {
+    $app = demoApp();
+    $clinic = $app->demo()->clinic();
+    $desk = enter('reception');
+    foreach (['calls' => 'call', 'inbox' => 'message', 'billing' => 'day'] as $page => $kind) {
+        contains('value="' . $kind . '"', $desk->get('/app/' . $page)->body);
+        $location = $desk->post('/app/simulate', ['kind' => $kind, 'from' => $page])->headers['Location'];
+        same(200, $desk->get($location)->status, $location);
+    }
+    for ($i = 0; $i < 25; $i++) {
+        $call = $app->care()->call($clinic['id'], $app->simulator()->call($clinic));
+        ok($call['outcome'] !== 'open', 'every call reaches an end');
+        $app->simulator()->message($clinic);
+    }
+    $visits = (int) $app->db()->value('SELECT COUNT(*) FROM appointments');
+    $paid = $app->insights()->data($clinic)['paid'];
+    $made = $app->simulator()->day($clinic);
+    same(['visits' => 6, 'paid' => 3, 'open' => 1], $made);
+    same($visits + 6, (int) $app->db()->value('SELECT COUNT(*) FROM appointments'));
+    ok($app->insights()->data($clinic)['paid'] > $paid, 'the figures move');
+    $days = 0;
+    while ($app->simulator()->day($clinic) !== null) {
+        $days++;
+    }
+    ok($days >= 25 && $days <= 30, "stops when the month is full ({$days})");
+    same(0, (int) $app->db()->value("SELECT COUNT(*) FROM appointments a JOIN appointments b ON a.practitioner_id = b.practitioner_id AND a.id < b.id AND a.starts_at < b.blocks_until AND b.starts_at < a.blocks_until WHERE a.status <> 'cancelled' AND b.status <> 'cancelled'"), 'no double booking');
+    foreach ($app->invoices()->all($clinic['id']) as $one) {
+        same($one['subtotal_cents'] + $one['tax_cents'], $one['total_cents']);
+    }
+    contains('Rooms in use', $desk->get('/app/locations')->body);
+    contains('made up for the demo', $desk->get('/app/locations')->body);
+    $sam = enter('practitioner');
+    $sam->get('/app');
+    same(404, $sam->post('/app/simulate', ['kind' => 'day'])->status);
 });

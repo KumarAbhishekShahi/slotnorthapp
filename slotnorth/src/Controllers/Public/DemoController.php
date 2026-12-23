@@ -34,11 +34,8 @@ final class DemoController extends Controller
 
             return Response::redirect(($request->attributes['locale'] === 'fr-CA' ? '/fr' : '') . '/c/' . $clinic['slug']);
         }
-        $user = $this->app->users()->findByEmail(Demo::STAFF[$role]);
-        $this->app->session()->signIn($user['id'], $clinic['id'], $user['session_version']);
-        $this->app->users()->signedIn($user['id'], $this->app->clock()->sql());
 
-        return Response::redirect('/app');
+        return $this->app->demo()->enterAs($role) ? Response::redirect('/app') : $this->done('/demo', 'demo.not_ready', kind: 'warning');
     }
 
     public function outbox(Request $request, array $params): Response
