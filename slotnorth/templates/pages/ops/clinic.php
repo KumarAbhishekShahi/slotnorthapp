@@ -1,0 +1,8 @@
+<p><a href="/ops/clinics"><?= $this->t('ops.clinics') ?></a></p><h1><?= $clinic['name'] ?></h1>
+<dl class="facts"><dt><?= $this->t('visit.status') ?></dt><dd><?= $this->t('clinic_status.' . $clinic['status']->unescaped()) ?></dd>
+<dt><?= $this->t('f.slug') ?></dt><dd>/c/<?= $clinic['slug'] ?></dd><dt><?= $this->t('f.city') ?></dt><dd><?= $clinic['city'] ?? '–' ?>, <?= $clinic['province'] ?></dd><dt><?= $this->t('ops.since') ?></dt><dd><?= $this->when($clinic['created_at'], 'date') ?></dd>
+<?php if ($plan !== null): ?><dt><?= $this->t('nav.plan') ?></dt><dd><?= $this->t('plan.' . $plan['plan']->unescaped()) ?>, <?= $this->t('plan.status_' . $plan['status']->unescaped()) ?></dd><?php endif ?>
+<?php foreach ($usage as $name => $count): ?><dt><?= $this->t('ops.usage_' . $name) ?></dt><dd><?= $count ?></dd><?php endforeach ?></dl>
+<h2><?= $this->t('ops.owners') ?></h2><ul><?php foreach ($owners as $one): ?><li><?= $one['full_name'] ?>, <?= $one['email'] ?>, <?= $this->when($one['last_login_at']) ?></li><?php endforeach ?></ul>
+<?php if ($clinic['status']->is('suspended')): ?><?= $this->postButton('/ops/clinics/' . $clinic['id'], 'ops.restore', ['action' => 'restore'], '') ?>
+<?php elseif ($clinic['status']->is('live')): ?><section class="card"><h2><?= $this->t('ops.suspend') ?></h2><p><?= $this->t('ops.suspend_text') ?></p><?= $this->errorSummary() ?><form <?= $this->mainForm('suspend') ?> novalidate><?= $this->formFields() ?><?= $this->field('reason', ['maxlength' => 400]) ?><p class="actions"><button class="button button--danger" type="submit"><?= $this->t('ops.suspend') ?></button></p></form></section><?php endif ?>

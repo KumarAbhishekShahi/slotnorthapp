@@ -1,0 +1,42 @@
+Options -Indexes
+DirectoryIndex index.php
+AddType image/webp .webp
+AddType font/woff2 .woff2
+AddType application/manifest+json .webmanifest
+ServerSignature Off
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # HTTPS only. The second line lets hosts that end TLS on a proxy avoid a redirect loop.
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge/
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+    # Hidden files, except the folder used for certificates
+    RewriteRule (^|/)\.(?!well-known/) - [F]
+
+    # Files are served as they are; every other address goes to the app
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+# File types that never belong in this folder
+<FilesMatch "\.(sql|log|md|lock|json|ini|bak|old|orig|sh|zip|phar|inc)$">
+    Require all denied
+</FilesMatch>
+
+# The app sets headers on pages. These cover styles, scripts and pictures.
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js|svg|png|jpg|txt|webp|woff2|html|webmanifest)$">
+        Header set Strict-Transport-Security "max-age=31536000"
+        Header set X-Content-Type-Options "nosniff"
+        Header set Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'"
+        Header set Cache-Control "public, max-age=604800"
+    </FilesMatch>
+    <Files "sw.js">
+        Header set Cache-Control "no-cache"
+        Header set Content-Security-Policy "default-src 'none'; connect-src 'self'"
+    </Files>
+</IfModule>

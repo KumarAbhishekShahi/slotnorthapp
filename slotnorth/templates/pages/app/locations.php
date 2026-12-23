@@ -1,0 +1,2 @@
+<h1><?= $this->t('nav.locations') ?></h1><p><?= $this->t('locations.lead') ?></p><img class="map" src="<?= $this->asset('img/map.svg') ?>" alt="<?= $this->t('locations.map') ?>" width="640" height="360">
+<ul class="tiles"><?php foreach ($locations as $index => $one): ?><li class="tile tile--<?= ['coral', 'lilac', 'mint'][$index % 3] ?>"><p class="pin"><?= $index + 1 ?></p><h2><?= $one['name'] ?></h2><p><?= $one['address_line'] ?>, <?= $one['city'] ?></p><p class="small"><?= $this->both($one, 'note') ?></p></li><?php endforeach ?></ul>

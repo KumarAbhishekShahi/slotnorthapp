@@ -1,0 +1,3 @@
+<form class="translate no-print" method="post" action="/app/responses/<?= $id ?>/translate" data-translate data-working="<?= $this->t('translate.slow') ?>" data-failed="<?= $this->t('translate.failed') ?>"><?= $this->formFields() ?><input type="hidden" name="question" value="<?= $question ?>">
+<button class="button button--outline" type="submit"><?= $this->t('translate.button') ?></button>
+<div class="translation" role="status"><?php if (isset($result)): ?><span class="tag tag--demo"><?= $this->t('translate.label') ?></span> <small><?= $result['notice'] ?></small><br><span lang="en-CA"><?= $result['text'] ?></span><?php endif ?></div></form>

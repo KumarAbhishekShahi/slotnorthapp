@@ -1,0 +1,1 @@
+<?php foreach ($messages as $message): ?><article class="card"><p class="small"><strong><?= $this->t($message['author']->is('admin') ? 'support.us' : 'support.you') ?></strong>, <?= $this->when($message['created_at']) ?></p><p class="keep-lines"><?= $message['body'] ?></p></article><?php endforeach ?>

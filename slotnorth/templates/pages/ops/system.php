@@ -1,0 +1,8 @@
+<h1><?= $this->t('ops.system') ?></h1>
+<?php if (!$zones): ?><?= $this->partial('alert', ['kind' => 'error', 'title' => $this->t('ops.zones'), 'text' => $this->t('ops.zones_text')]) ?><?php endif ?>
+<h2><?= $this->t('ops.jobs') ?></h2>
+<table class="table"><thead><tr><th scope="col"><?= $this->t('ops.job') ?></th><th scope="col"><?= $this->t('visit.status') ?></th><th scope="col"><?= $this->t('ops.last_run') ?></th><th scope="col"><?= $this->t('ops.note') ?></th></tr></thead><tbody>
+<?php foreach ($jobs as $job): ?><tr><td data-label="<?= $this->t('ops.job') ?>"><?= $job['job'] ?></td><td data-label="<?= $this->t('visit.status') ?>"><span class="tag<?= $job['state']->is('ok') ? '' : ' tag--alert' ?>"><?= $this->t('ops.state_' . $job['state']->unescaped()) ?></span></td><td data-label="<?= $this->t('ops.last_run') ?>"><?= $this->when($job['started_at']) ?></td><td data-label="<?= $this->t('ops.note') ?>"><?= $job['message'] ?? $job['items'] ?></td></tr><?php endforeach ?></tbody></table>
+<h2><?= $this->t('ops.messages') ?></h2><dl class="facts"><?php foreach ($counts as $status => $count): ?><dt><?= $this->t('message_status.' . $status) ?></dt><dd><?= $count ?></dd><?php endforeach ?></dl>
+<?php if ($errors !== []): ?><ul><?php foreach ($errors as $one): ?><li><?= $one['template'] ?>, <?= $one['channel'] ?>: <?= $one['last_error'] ?> (<?= $one['total'] ?>)</li><?php endforeach ?></ul><?= $this->postButton('/ops/system', 'ops.retry') ?><?php endif ?>
+<h2><?= $this->t('ops.storage') ?></h2><dl class="facts"><?php foreach ($storage as $name => $size): ?><dt><?= $this->t('ops.storage_' . $name) ?></dt><dd><?= $size < 0 ? '–' : $this->t('ops.megabytes', ['size' => $size]) ?></dd><?php endforeach ?></dl>

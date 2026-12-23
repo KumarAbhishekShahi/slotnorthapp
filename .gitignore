@@ -1,0 +1,6 @@
+# Real settings, passwords and keys never belong in this repository.
+config.php
+.env
+*.sql.gz
+*.bak
+.DS_Store

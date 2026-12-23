@@ -1,0 +1,29 @@
+{
+    "name": "slotnorth/app",
+    "description": "Booking and intake for small clinics",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.3",
+        "ext-curl": "*",
+        "ext-fileinfo": "*",
+        "ext-gd": "*",
+        "ext-intl": "*",
+        "ext-mbstring": "*",
+        "ext-openssl": "*",
+        "ext-pdo_mysql": "*",
+        "ext-sodium": "*",
+        "ext-zip": "*",
+        "chillerlan/php-qrcode": "^5.0",
+        "dompdf/dompdf": "^3.1",
+        "phpmailer/phpmailer": "^6.10",
+        "stripe/stripe-php": "^17.0"
+    },
+    "autoload": {
+        "psr-4": { "SlotNorth\\": "src/" }
+    },
+    "config": {
+        "platform": { "php": "8.3.0" },
+        "sort-packages": true
+    }
+}
